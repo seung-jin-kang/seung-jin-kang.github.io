@@ -26,3 +26,39 @@ jobs:
           done
           exit 1
         if: "${{ contains(github.event.head_commit.message, 'Publish Atlas') }}"
+      - name: Exercise public homepage and interactive map in Chrome
+        if: "${{ contains(github.event.head_commit.message, 'Publish Atlas') }}"
+        timeout-minutes: 5
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node <<'NODE'
+          const {chromium} = require('playwright-core')
+          const assert = require('node:assert/strict')
+          ;(async()=>{
+            const browser = await chromium.launch({channel:'chrome',headless:true})
+            try {
+              const p=await browser.newPage({viewport:{width:1440,height:900}})
+              p.on('pageerror',console.error)
+              p.on('console',msg=>console.log(msg.text()))
+              await p.goto('https://seung-jin-kang.github.io/ferroelectric-atlas/')
+              assert.equal(await p.locator('#rows a').count(),5)
+              assert.equal(await p.locator('#chart a').count(),8)
+              await p.locator('#rows a').nth(3).click()
+              await p.locator('#intro').waitFor({state:'hidden',timeout:120000})
+              assert.equal(await p.locator('#group').inputValue(),'3')
+              await p.locator('#results article').first().click()
+              await p.locator('#side a').first().waitFor()
+              await p.locator('#reset').click()
+              console.log(await p.locator('#stats').textContent())
+              await p.getByRole('button',{name:'HZO 분석'}).click()
+              assert.equal(await p.locator('#desk tbody tr').count(),12)
+              await p.locator('#tab2').click()
+              await p.locator('#desk table button').first().waitFor()
+              await p.setViewportSize({width:390,height:844})
+              await p.locator('#tab0').click()
+              await p.locator('#play').click()
+              await p.waitForFunction(()=>Number(document.querySelector('#limit').value)===2001)
+              console.log('Atlas smoke test passed')
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)})
+          NODE

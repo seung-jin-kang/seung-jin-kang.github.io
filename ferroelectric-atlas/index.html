@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="강유전체 분야의 논문과 인용 관계를 탐색하고 연구 주제별 연도 추이와 측정 방법을 비교하세요."><title>Ferroelectric Atlas | 강유전체 연구 지도</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf4fc;background:#080f1c;font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}a{color:inherit;text-decoration:none}header,main,footer{max-width:1360px;margin:auto;padding:0 5%}header,nav,footer,.row{display:flex;align-items:center;gap:26px}header{height:84px;border-bottom:1px solid #213042}header a:first-child{font-weight:680;font-size:20px;letter-spacing:-.8px;margin-right:auto}em,small{font-style:normal;color:#80e5cb}header a:hover,footer a:hover,.row:hover,nav a:hover{color:#80e5cb}
+.hero{display:grid;grid-template-columns:45% 55%;align-items:center;padding:48px 0 38px}h1{font-size:clamp(32px,4.45vw,68px);line-height:1.18;letter-spacing:-.06em;margin:19px 0}small{font-size:11px;letter-spacing:2.2px;font-weight:700}p{color:#acbed1;line-height:1.85;margin:0 0 26px;max-width:450px}nav{gap:12px;flex-wrap:wrap}nav a{font-weight:650;padding:11px 17px;border:1px solid #31455e;border-radius:8px}nav a:first-child{background:#84edd2;color:#062425;border-color:#84edd2}nav a:first-child:hover{background:#b1ffe7}figure{margin:0;text-align:center}canvas{width:100%;aspect-ratio:1.45;background:radial-gradient(ellipse,#11253a 0%,transparent 70%)}figcaption,footer{font-size:12px;color:#95adc4}section{border-top:1px solid #23334a;display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:32px 0}h2{font-size:19px;margin:0 0 14px;letter-spacing:-.6px}h2 span{font-size:12px;color:#9badc1;float:right;font-weight:400}.row{gap:10px;padding:9px 0;border-bottom:1px solid #1d2a3b;font-size:14px}.row i{width:9px;height:9px;border-radius:50%}.row b{font-variant-numeric:tabular-nums;margin-left:auto;font-weight:500}#chart{display:flex;height:190px;align-items:flex-end;gap:2%;padding-top:22px}#chart a{background:#4c8caa;flex:1;position:relative;border-radius:3px 3px 0 0}#chart a:hover{background:#8ee4ff}#chart a:last-child{background:#86e1c9}#chart span{position:absolute;font-size:11px;left:50%;transform:translateX(-50%);color:#acc0d4;bottom:-24px}#chart span:first-child{bottom:100%;color:white}footer{border-top:1px solid #23334a;padding-top:20px;padding-bottom:40px;justify-content:space-between}
+@media(max-width:850px){.hero,section{grid-template-columns:1fr;gap:26px}.hero{padding:32px 0}header{gap:12px;height:66px;font-size:13px}header a:first-child{font-size:17px}h1{font-size:44px}section{padding-bottom:55px}#chart span{font-size:10px}footer{align-items:start;flex-direction:column;gap:8px}nav a{padding:10px 13px}header a:nth-child(2){display:none}}
+</style></head><body>
+<header><a href="./">Ferroelectric <em>Atlas</em></a><a href="explore.html">인용 지도</a><a href="explore.html?view=1">교차 분석</a><a href="explore.html?view=2">성장률</a></header>
+<main><div class="hero"><div><small>OPENALEX　 /　 <span id="date"></span></small>
+<h1>강유전체<br>연구 지도</h1><p id="lead">논문과 인용 관계를 살펴보고 소재별로 어떤 연구 방법이 쓰였는지 비교해 보세요.</p>
+<nav><a href="explore.html">지도 탐색하기　↗</a><a href="explore.html?view=1&material=0">HZO 교차 분석</a></nav></div>
+<figure><a href="explore.html" aria-label="전체 인용 지도 열기"><canvas width="1350" height="930" id="graph"></canvas></a><figcaption>내부 연결 수 상위 950편과 인용선 일부 · 색상은 연구 군집</figcaption></figure></div>
+<section><div><h2>주요 연구 군집<span>군집을 선택해 논문 보기</span></h2><div id="rows"></div></div><div><h2>연도별 논문 수<span>마지막 연도는 잠정치</span></h2><div id="chart"></div></div></section>
+</main><footer><span>Ferroelectric Atlas　 /　 <a href="https://openalex.org/">OpenAlex</a> 공개 메타데이터 기반 · 2000년 이후 검색 결과</span><a href="explore.html?view=2">주제별 성장률 보기　→</a></footer>
+<script src="config.js"></script><script>
+const c=document.querySelector('#graph').getContext('2d'),{dots,groups,years,links}=snapshot,f=n=>n.toLocaleString('en-US'),C='#ffcb61 #6cc5ff #ba91ff #5ee6c1 #ff9973 #ff799a #89e7ff #ceea77 #9b9dff #f6a2df #69d296 #fac77c #94c0cd #95e2aa #ed94ac #e79cff #93a6bc'.split(' ')
+document.querySelector('#date').textContent=snapshot.date
+document.querySelector('#lead').textContent='논문 '+f(snapshot.count)+'편과 직접 인용 '+f(links)+'건을 바탕으로 연구 분야의 연결을 살펴보고, 소재별 실험 방법과 연도별 추이를 비교하세요.'
+c.translate(675,446);c.scale(1.14,1.14);c.strokeStyle='#8cbde633';c.lineWidth=.85;c.beginPath()
+for(let [x,y,g,edges] of dots)for(let i of edges){c.moveTo(x,y);c.lineTo(dots[i][0],dots[i][1])}c.stroke()
+dots.forEach(([x,y,g],i)=>{c.fillStyle=C[g];c.beginPath();c.arc(x,y,2.6+6*Math.exp(-i/170),0,7);c.fill()})
+c.textAlign='center';c.font='bold 24px sans-serif';for(let i of [0,1,2,3,4]){let [x,y]=centers[i],w=c.measureText(T[i]).width+22;c.fillStyle='#061120e8';c.fillRect(x-w/2,y-22,w,38);c.fillStyle='white';c.fillText(T[i],x,y+6)}
+document.querySelector('#rows').innerHTML=groups.slice(0,5).map((n,i)=>'<a class="row" href="explore.html?group='+i+'"><i style="background:'+C[i]+'"></i>'+T[i]+'<b>'+f(n)+' 편　↗</b></a>').join('')
+let data=Object.entries(years).slice(-8)
+document.querySelector('#chart').innerHTML=data.map(([y,n])=>'<a href="explore.html?year='+y+'" style="height:'+n*100/Math.max(...data.map(d=>d[1]))+'%"><span>'+f(n)+'</span><span>'+y+'</span></a>').join('')
+</script></body></html>

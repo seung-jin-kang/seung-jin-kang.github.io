@@ -1,0 +1,135 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="OpenAlex 기반 강유전체 논문 인용 지도, 연구 주제 교차 분석과 성장률 순위"><title>Ferroelectric Atlas</title>
+<style>header b a{text-decoration:none;color:inherit}
+*{box-sizing:border-box}body{margin:0;background:#080e18;color:#edf3ff;font:14px/1.6 system-ui}header,footer{display:flex;gap:10px;align-items:center;padding:0 20px;background:#101928}header{height:74px;border-bottom:1px solid #27354b}footer{height:46px;color:#9aadc6;font-size:12px}b{font-size:19px;letter-spacing:-.6px;margin-right:auto}b i,small,a{color:#70e2cc}input,button,select{font:inherit;background:#162339;color:inherit;border:1px solid #31445e;border-radius:7px;padding:8px;cursor:pointer}input{width:21vw}main{display:grid;grid-template-columns:1fr min(34vw,390px);height:calc(100vh - 120px)}section{position:relative;overflow:hidden}aside{overflow:auto;background:#101927;padding:20px}article{cursor:pointer;padding:12px 0;border-bottom:1px solid #263349}article:hover,button:hover{color:#74e6dd}h2{font-size:18px}p{color:#acbed3;overflow-wrap:anywhere}summary{cursor:pointer}#stats,#hint{position:absolute;pointer-events:none;left:16px;top:14px;background:#080e18df;padding:6px 10px;border-radius:8px}#hint{max-width:320px;background:#1b304b}#zoom{position:absolute;right:15px;bottom:16px}canvas{touch-action:none}#cv{cursor:grab}#bar{display:flex;height:72px;align-items:end;gap:2px;margin:12px 0}#bar button{padding:0;flex:1;background:#57baa9;border:none;border-radius:2px}#bar button:hover{background:white}details{margin:10px 0}a{overflow-wrap:anywhere}footer span{margin-left:auto}
+</style><style>
+nav{display:flex;align-items:center;gap:7px;padding:0 18px;height:56px;background:#0c1525;border-block:1px solid #24334b;overflow:auto;white-space:nowrap}
+nav button{background:transparent;border:0;color:#aabbd2;font-weight:600}button.on{background:#1b403e;color:#85f5d9}nav label{margin-left:auto;color:#9eb0cc}main{height:calc(100vh - 176px)}
+#desk{position:absolute;inset:0;background:#0a1220;padding:22px;overflow:auto}
+#desk h1{font-size:23px;margin:4px 0}#desk p{font-size:13px;margin:7px 0 16px}
+table{width:100%;font-variant-numeric:tabular-nums;border-spacing:3px;white-space:nowrap}
+th{text-align:left;color:#b3c7dd;font-size:12px;padding:5px}thead th{text-align:center;position:sticky;top:0;background:#0a1220}
+td{padding:0;text-align:center}td button{font-size:13px;width:100%;border:1px solid transparent;padding:7px 4px;font-variant-numeric:tabular-nums}
+td button:hover,td button.mark{border-color:#a1ffe3;color:#fff}#desk details{color:#9db0c8;font-size:12px}code{overflow-wrap:anywhere}
+#stamp{color:#7ce2c8;font-size:13px;margin-bottom:10px}#stamp button{margin:3px;padding:4px 7px;font-size:12px}#axis{display:flex;align-items:center;gap:8px}#axis input{min-width:80px;flex:1;accent-color:#69e0bf}#axis strong{color:#7ce2c8;font-size:17px}
+#axis[hidden]{display:none}#desk select{font-size:12px}#desk h1 select{float:right}
+@media(max-width:1100px){header{gap:5px;padding:0 8px}header input{width:16vw}header select{max-width:14vw}header b{font-size:16px}nav{padding:0 8px}nav button{font-size:12px}#desk{padding:10px}main{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:780px){header{flex-wrap:wrap;height:106px}header input{width:44vw}header select{max-width:24vw}main{display:block;height:auto}section{height:64vh}aside{height:55vh}footer{height:auto;flex-wrap:wrap}nav{height:54px}#axis input{width:120px}#desk h1{font-size:18px}}
+</style>
+
+<style>
+:root{color-scheme:dark}body{background:#070e19;--teal:#79f3cb}header{height:70px;background:#0b1422;border-color:#1e3047}header b{display:flex;gap:6px;align-items:center;font-size:20px}b i{font-style:normal}header b:before{content:"";height:29px;width:29px;border-radius:50%;margin-right:5px;background:radial-gradient(circle at 25% 30%,#89fbd4 0 11%,transparent 13%),radial-gradient(circle at 68% 60%,#93b9ff 0 15%,transparent 16%),radial-gradient(circle at 28% 84%,#f7c867 0 8%,transparent 10%);border:1px solid #49708c}
+#db,#sample{display:none}nav{background:#0b1422;gap:8px}nav button.on{color:var(--teal);border-bottom:2px solid var(--teal);border-radius:0;background:transparent}
+#stats{font-size:13px;color:#b7c8dc;background:transparent}#stats small{color:var(--teal);letter-spacing:1px}
+#area{background:radial-gradient(ellipse at center,#101f30 0%,#060c15 78%)}aside{background:#0d1726;border-left:1px solid #1b3047}#side article{font-size:14px;line-height:1.45;padding:14px 0}article small{display:block;margin-bottom:-12px}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;background:radial-gradient(ellipse,#13283b,#070e19 80%);z-index:4}#intro h1{font-size:clamp(24px,3.5vw,52px);font-weight:640;letter-spacing:-.06em;line-height:1.28;margin:18px 0}#intro small{letter-spacing:3px}#intro progress{accent-color:var(--teal);width:min(340px,80%);height:7px}#intro p{margin:14px 0}#intro[hidden]{display:none}
+#axis input{width:12vw}#stamp{font-size:14px}#hint{z-index:3}#cv{touch-action:none}
+@media(max-width:780px){header{height:106px}header input{width:43vw}header select{max-width:36vw}header b{font-size:16px}nav{flex-wrap:wrap;height:auto;padding:5px 8px;gap:2px}nav label{margin:0}nav button,nav select{font-size:12px;padding:6px}#axis{width:100%}#stats{top:3px;left:3px;font-size:11px}footer{padding:10px}#side{height:65vh}section{height:58vh}#desk{overflow:auto}}
+</style>
+<header><b><a href="./">Ferroelectric <i>Atlas</i></a></b><input id="query" placeholder="제목 · 키워드 · 저자 · DOI"><select id="group"><option value="-1">모든 연구 분야</option></select><select id="year"><option value="0">전체 연도</option></select><select id="db" hidden><option value="all">OpenAlex</option></select><button id="reset">초기화</button></header><nav><button id="tab0" class="on" onclick="mode(0)">인용 지도</button><button id="tab1" onclick="mode(1)">교차 분석</button><button id="tab2" onclick="mode(2)">성장률 순위</button>
+<label>소재 <select id="mat"><option value="-1">전체</option></select></label>
+<button onclick="sample()">HZO 분석</button>
+<div id="axis"><button id="play" onclick="togglePlay()">▶ 재생</button><input aria-label="누적 연도" type="range" min="2000" max="2035" value="2035" id="limit"><strong id="now">전체</strong></div></nav>
+
+<main><section id="area"><div id="intro"><small>FERROELECTRIC ATLAS　 /　 OPENALEX</small><h1>강유전체 연구 지도</h1><progress id="meter" value="0" max="70"></progress><p id="loading">논문과 인용 관계를 불러오고 있습니다.</p></div><canvas id="cv"></canvas><div id="stats">OpenAlex</div><div id="hint" hidden></div><div id="zoom"><button onclick="scale(1.4)">＋</button> <button onclick="scale(.714)">−</button> <button onclick="fit()">전체 보기</button></div><div id="desk" hidden></div></section><aside id="side"></aside></main>
+<footer>점 크기 · 전체 자료 내 연결 수　 /　 휠 확대 · 드래그 이동 · 점 선택 <span><a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>　·　<time id="updated"></time></span></footer>
+<script src="config.js"></script><script>
+const C='#ffcb61 #6cc5ff #ba91ff #5ee6c1 #ff9973 #ff799a #89e7ff #ceea77 #9b9dff #f6a2df #69d296 #fac77c #94c0cd #95e2aa #ed94ac #e79cff #93a6bc'.split(' ')
+const ctx=cv.getContext('2d'),fmt=n=>n.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),unpack=async s=>JSON.parse(await new Response(new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+let P,ids=[],active,sel=-1,W,H,k=1,x=0,y=0,drag,timer,frame
+T.forEach((t,i)=>group.add(new Option(t,i)))
+const latest=Number(snapshot.date.slice(0,4));limit.max=latest+1;limit.value=latest+1;for(let i=latest;i>=2000;i--)year.add(new Option(i,i))
+async function download(){
+updated.textContent=snapshot.date
+meter.max=snapshot.parts
+let batches=[],idx=0,done=0
+async function get(){while(idx<snapshot.parts){let i=idx++
+for(let a=0;a<3;a++)try{
+const r=await fetch('data/works-'+i+'.json?v='+snapshot.date)
+if(!r.ok)throw Error('HTTP '+r.status)
+batches[i]=await r.json()
+meter.value=++done;loading.textContent=snapshot.count.toLocaleString()+'편 · '+Math.round(done*100/snapshot.parts)+'%'
+break
+}catch(e){if(a===2)throw e;await new Promise(f=>setTimeout(f,900))}}}
+await Promise.all(Array.from({length:5},get))
+let papers=batches.flat()
+if(papers.length!==snapshot.count)throw Error('파일 수 확인 필요')
+return papers
+}
+
+function fit(){W=cv.width=area.clientWidth;H=cv.height=area.clientHeight;k=Math.min(W/1160,H/855);x=0;y=0;draw()}
+function scale(r,a=0,b=0){let z=Math.max(.1,Math.min(60,k*r))/k;x=a+(x-a)*z;y=b+(y-b)*z;k*=z;draw()}
+function draw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}
+function render(){if(view)return;
+ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2+x,H/2+y);ctx.scale(k,k)
+let p=P[sel],near=new Set(p?[sel,...p.o,...p.inc]:[])
+function lines(is,color,max){ctx.beginPath();for(let i of is){let a=P[i],count=0;for(let j of a.o)if(active[j]&&(!p||i===sel||j===sel)){let b=P[j];ctx.moveTo(a.x,a.v);ctx.lineTo(b.x,b.v);if(++count===max)break}}ctx.lineWidth=.75/k;ctx.strokeStyle=color;ctx.stroke()}
+if(p){lines([sel],'#6ef0d8',Infinity);lines(p.inc.filter(i=>active[i]),'#ffb374',Infinity)}
+else lines(ids.length>2000?ids.slice(0,1500):ids,'#b0cffe24',ids.length>2000?5:Infinity)
+for(let i of ids){let a=P[i];if(Math.abs(a.x*k+x)>W/2+10||Math.abs(a.v*k+y)>H/2+10)continue
+let r=Math.min(8,Math.max(.7,(.5+Math.log1p(a.l)*.32)*Math.sqrt(k)))/k
+ctx.globalAlpha=p?(near.has(i)?1:.09):.72;ctx.fillStyle=C[a.g];if(r*k<1.35)ctx.fillRect(a.x-r,a.v-r,r*2,r*2);else{ctx.beginPath();ctx.arc(a.x,a.v,r,0,7);ctx.fill()}}
+ctx.restore();ctx.font=W<600?'bold 10px system-ui':'bold 12px system-ui';ctx.textAlign='center'
+if(!p&&k<2.6&&ids.length>300)centers.forEach(([a,b],i)=>{if(!counts[i]||(W<600&&i>7))return;let u=W/2+x+a*k,v=H/2+y+b*k;ctx.fillStyle='#08101fda';let w=ctx.measureText(T[i]).width+14;ctx.fillRect(u-w/2,v-14,w,23);ctx.fillStyle='white';ctx.fillText(T[i],u,v+2)})
+if(p){ctx.strokeStyle='white';ctx.beginPath();ctx.arc(W/2+x+p.x*k,H/2+y+p.v*k,11,0,7);ctx.stroke()}}
+let counts=[];let view=0,chosen=[],period=0,clock=null,pool=[],cells=[],compare=(latest-1),threshold=10
+const has=(i,j)=>!!(P[i].m&(1<<j))
+for(let i=0;i<6;i++)mat.add(new Option(labels[i],i))
+function pause(){clearInterval(clock);clock=null;play.textContent='▶ 재생'}
+function tick(){limit.value=+limit.value+1;filter();if(+limit.value>=latest)pause()}
+function togglePlay(){if(clock)return pause();year.value=0;period=0;if(+limit.value>=latest)limit.value=2000;filter();play.textContent='Ⅱ 정지';clock=setInterval(tick,1050)}
+function clearChoice(){chosen=[];period=0}
+function mode(v,keep=false){pause();view=v;if(!keep)clearChoice();axis.hidden=v!==0;desk.hidden=v===0;year.disabled=v!==0;limit.value=(latest+1);year.value=0
+for(let i=0;i<3;i++)document.getElementById('tab'+i).className=i===v?'on':''
+document.querySelector('footer').firstChild.textContent=v===0?'점 크기 · 내부 연결 수　 /　 연도 슬라이더는 누적 기준':'제목 · 키워드 · 초록의 용어 일치 기준　 /　 숫자를 선택해 논문 확인'
+filter();fit()}
+function sample(){query.value='';db.value='all';group.value=-1;mat.value=0;mode(1);selectCell(6,24)}
+function apply(){pause();clearChoice();limit.value=(latest+1);if(view)year.value=0;filter()}
+mat.onchange=apply
+limit.oninput=()=>{pause();year.value=0;period=0;filter()}
+function selectCell(a,b){chosen=[a,b];period=0;filter()}
+function trend(j,y){chosen=[j];period=y;filter()}
+function chooseLabel(){return chosen.map(j=>labels[j]).join(' × ')+(period?' · '+period+'년':'')}
+function rulesHTML(){return '<details><summary>검색식과 분석 한계</summary>영문 대소문자를 구분하지 않습니다. 표기 변형, 약어의 다른 뜻, 초록 누락에 따라 결과가 달라집니다. 소재와 분석 항목은 서로 중복될 수 있습니다. 상단 검색창은 제목·저자·키워드·저널·DOI·ID를 찾습니다. 소재 및 아래 항목에는 초록도 사용합니다.'+rules.map((r,j)=>'<div>'+labels[j]+'　<code>'+esc(r)+'</code></div>').join('')+'</details>'}
+function renderDesk(){
+if(!view)return
+let pos=desk.scrollTop,left=desk.scrollLeft
+let header='<small>분석 대상　'+fmt(pool.length)+'편　 /　초록 수록 '+fmt(pool.reduce((s,i)=>s+Number(has(i,30)),0))+'편</small>'
+if(view===1){
+let rows=[6,7,8,9,10,11,12,13,14,15,16,17],cols=[18,19,20,21,22,23,24,25]
+cells=rows.map(a=>{let arr=pool.filter(i=>has(i,a));return [arr.length,...cols.map(b=>arr.reduce((s,i)=>s+Number(has(i,b)),0))]})
+let high=Math.max(1,...cells.flatMap(r=>r.slice(1)))
+desk.innerHTML=header+'<h1>주제와 측정·공정의 교차 분석</h1><p>색이 진할수록 두 용어를 함께 언급한 논문이 많습니다. 0은 현재 검색식에서 일치하는 자료가 없다는 뜻입니다. 행 전체는 방법과 무관한 주제별 논문 수입니다.</p><table><thead><tr><th>연구 주제</th><th>행 전체</th>'+cols.map(j=>'<th>'+labels[j]+'</th>').join('')+'</tr></thead><tbody>'+cells.map(([total,...ns],r)=>'<tr><th>'+labels[rows[r]]+'</th><td><button onclick="trend('+rows[r]+',0)">'+fmt(total)+'</button></td>'+ns.map((n,c)=>'<td><button class="'+(chosen[0]===rows[r]&&chosen[1]===cols[c]?'mark':'')+'" style="background:rgba(40,185,157,'+(n?.14+.68*Math.log1p(n)/Math.log1p(high):.025)+');color:'+(n?'white':'#8494ad')+'" onclick="selectCell('+rows[r]+','+cols[c]+')">'+fmt(n)+'</button></td>').join('')+'</tr>').join('')+'</tbody></table>'+rulesHTML()
+}else{
+let y=compare,arr=labels.map((t,j)=>({j,t,a:0,b:0})),n=0,m=0
+for(let i of pool){let u=P[i].y;if(u!==y-1&&u!==y)continue;if(u===y)m++;else n++;for(let a of arr)if(has(i,a.j))a[u===y?'b':'a']++}
+let sorted=arr.filter(a=>a.a>=threshold&&a.j!=mat.value).sort((a,b)=>b.b/b.a-a.b/a.a)
+desk.innerHTML=header+'<h1>주제별 논문 수 증가율</h1><select onchange="compare=+this.value;clearChoice();filter()">'+Array.from({length:latest-2000},(_,i)=>latest-i).map(v=>'<option '+(y===v?'selected':'')+' value="'+v+'">'+(v-1)+' → '+v+(v===latest?' (잠정)':'')+'</option>').join('')+'</select> <select onchange="threshold=+this.value;clearChoice();filter()">'+[1,5,10,30,100].map(v=>'<option value="'+v+'" '+(threshold===v?'selected':'')+'>전년 '+v+'편 이상</option>').join('')+'</select><p>비교 모집단 '+fmt(n)+'편 → '+fmt(m)+'편. 비중 변화는 각 연도 모집단에서 해당 주제가 차지하는 비율의 차이입니다. '+(y===latest?'해당 연도 수치는 집계 중입니다.':'')+'</p><table><thead><tr><th>주제</th><th>'+(y-1)+'</th><th>'+y+'</th><th>증가율</th><th>비중 변화</th></tr></thead>'+sorted.map(({j,t,a,b})=>'<tr><th>'+t+'</th><td><button onclick="trend('+j+','+(y-1)+')">'+fmt(a)+'</button></td><td><button onclick="trend('+j+','+y+')">'+fmt(b)+'</button></td><td style="color:'+(b>a?'#74e4c1':'#efab86')+'">'+(b>a?'+':'')+((b/a-1)*100).toFixed(1)+'%</td><td>'+(m?((b/m-a/n)*100).toFixed(2)+'%p':'—')+'</td></tr>').join('')+'</table>'+(sorted.length?'':'<p>전년 최소 편수를 낮추거나 필터를 넓혀 보세요.</p>')+rulesHTML()
+}desk.scrollTop=pos;desk.scrollLeft=left}
+function stamp(){side.insertAdjacentHTML('afterbegin','<div id="stamp">'+(chooseLabel()||'현재 결과')+'　'+fmt(ids.length)+'편 '+(chosen.length?'<button onclick="clearChoice();filter()">선택 해제</button>'+(view?'<button onclick="mode(0,true)">지도로 보기</button>':''):'')+'</div>')}
+
+function card(i){let p=P[i];return '<article onclick="pick('+i+')"><small style="color:'+C[p.g]+'">'+p.y+' · '+T[p.g]+' · 연결 '+fmt(p.l)+'</small><br>'+esc(p.t)+'</article>'}
+function list(a){return a.map(card).join('')}
+function more(){let n=results.childElementCount;results.insertAdjacentHTML('beforeend',list(ids.slice(n,n+40)));loadMore.hidden=n+40>=ids.length}
+function filter(){
+if(!P)return;let terms=query.value.toLowerCase().trim().split(/\s+/),years=Array(latest-1999).fill(0);sel=-1;counts=T.map(()=>0);active=new Uint8Array(P.length)
+pool=[];now.textContent=+limit.value===(latest+1)?"전체":"누적 "+limit.value;ids=P.filter((p,i)=>{if(group.value>=0&&p.g!=group.value||year.value>0&&p.y!=year.value||db.value==='oa'&&!p.id||db.value==='wo'&&!p.w||db.value==='both'&&!(p.w&&p.id)||!terms.every(t=>p.s.includes(t)))return false;if(mat.value>=0&&!has(i,+mat.value))return false;pool.push(i);if(!chosen.every(j=>has(i,j))||period&&period!==p.y||p.y>+limit.value)return false;active[i]=1;years[p.y-2000]++;counts[p.g]++;return true}).map(p=>p.i).sort((i,j)=>P[j].l-P[i].l)
+let n=0;for(let i of ids)for(let j of P[i].o)n+=active[j]
+stats.innerHTML='<small>현재 선택</small>　'+fmt(ids.length)+'편　·　직접 인용 '+fmt(n)+'건'
+side.innerHTML='<small>PUBLICATIONS　/　2000 — '+latest+'</small><div id="bar">'+years.map((n,i)=>'<button title="'+(2000+i)+'년 · '+n+'편" style="height:'+Math.max(2,n*70/Math.max(1,...years))+'px" onclick="year.value='+(2000+i)+';if(view)mode(0,true);year.value='+(2000+i)+';period=0;pause();limit.value=(latest+1);filter()"></button>').join('')+'</div><details><summary>수집 범위와 지도 읽는 법</summary><p>OpenAlex 공개 메타데이터에서 강유전체·반강유전체 관련 논문과 리뷰를 수집했습니다. 초록은 용어 분석에만 사용했습니다. 지도는 제목·저자·키워드·DOI로 검색할 수 있습니다.</p><p>내부 직접 인용을 무방향으로 변환해 Louvain 방식으로 묶고 주요 16개 군집에 대표 논문을 기준으로 이름을 붙였습니다. 회색에는 연결이 없는 논문도 포함됩니다. 군집 내 연결이 많은 논문을 중앙에 배치했습니다. 점 사이 거리는 유사도 수치가 아닙니다.</p><p>2,000편 초과 시 연결 수 상위 1,500편에서 각각 최대 5개 선을 그립니다. 논문을 선택하면 필터 안의 직접 인용을 모두 표시합니다. 목록의 연결 수는 전체 자료 전체 기준입니다.</p></details><b>전체 연결 수 기준</b><div id="results"></div><button id="loadMore" onclick="more()">더 보기</button>'
+more();stamp();renderDesk();side.scrollTop=0;draw()}
+async function pick(i){pause();let p=P[i];sel=i;hint.hidden=true;draw()
+let links=(a,t,c)=>{let l=a.filter(j=>active[j]);return '<details open><summary style="color:'+c+'">'+t+' · '+l.length+'</summary>'+list(l)+'</details>'}
+side.innerHTML='<button onclick="filter()">← 검색 결과</button> <button onclick="focusPaper()">위치 확대</button><h2>'+esc(p.t)+'</h2><small>'+p.y+' · '+esc(p.j)+'</small><p>'+esc(p.a)+'</p>'+(p.id?'<a target="_blank" rel="noopener" href="https://openalex.org/'+p.id+'">OpenAlex ↗</a>　':'')+(p.d?'<a target="_blank" rel="noopener" href="https://doi.org/'+encodeURI(p.d)+'">DOI ↗</a>':'')+'<p>'+esc(p.h)+'</p><p>초록 및 출판사 정보는 위 OpenAlex 링크에서 확인하세요.</p>'+links(p.o,'참고한 논문','#6ef0d8')+links(p.inc,'인용한 후속 논문','#ffb374');side.scrollTop=0
+}
+function focusPaper(){if(view){let i=sel;mode(0,true);pick(i)}k=5;x=-P[sel].x*k;y=-P[sel].v*k;draw()}
+function hit(e){let d=9,i=-1;for(let j of ids){let a=P[j],u=e.offsetX-W/2-x-a.x*k,v=e.offsetY-H/2-y-a.v*k;if(u*u+v*v<d*d){d=Math.hypot(u,v);i=j}}return i}
+cv.onwheel=e=>{e.preventDefault();hint.hidden=true;scale(Math.exp(-e.deltaY*.0015),e.offsetX-W/2,e.offsetY-H/2)}
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,x,y];cv.setPointerCapture(e.pointerId);hint.hidden=true}
+cv.onpointermove=e=>{if(drag){x=drag[2]+e.clientX-drag[0];y=drag[3]+e.clientY-drag[1];draw();return}let i=hit(e);hint.hidden=i<0;if(i>=0){hint.textContent=P[i].y+' · '+P[i].t;hint.style.left=Math.max(0,Math.min(W-320,e.offsetX+12))+'px';hint.style.top=Math.max(0,Math.min(H-160,e.offsetY+12))+'px'}}
+cv.onpointerup=e=>{if(drag&&Math.hypot(x-drag[2],y-drag[3])<4){let i=hit(e);i<0?filter():pick(i)}drag=null};cv.onpointerleave=()=>hint.hidden=true
+document.querySelectorAll("header,nav").forEach(e=>e.inert=true);download().then(a=>{P=a;intro.hidden=true;document.querySelectorAll("header,nav").forEach(e=>e.inert=false);P.forEach((p,i)=>{p.i=i;p.inc=[];p.s=[p.t,p.a,p.h,p.d,p.id,p.j].join(' ').toLowerCase()});P.forEach((p,i)=>p.o.forEach(j=>P[j].inc.push(i)));query.oninput=()=>{clearTimeout(timer);timer=setTimeout(apply,240)};group.onchange=year.onchange=db.onchange=apply;reset.onclick=()=>{mat.value=-1;compare=(latest-1);threshold=10;query.value='';group.value=-1;year.value=0;db.value='all';mode(0)};window.onresize=fit;const prm=new URLSearchParams(location.search)
+if(prm.has('material')&&/^[0-5]$/.test(prm.get('material')))mat.value=prm.get('material')
+if(prm.has('group')&&/^[0-9]$/.test(prm.get('group')))group.value=prm.get('group')
+if(['1','2'].includes(prm.get('view')))mode(+prm.get('view'))
+else{if(+prm.get('year')>=2000&&+prm.get('year')<=latest)year.value=+prm.get('year');filter();fit()}}).catch(e=>loading.textContent='데이터 연결이 끊겼습니다. 새로고침해 주세요. '+e.message)
+</script></html>

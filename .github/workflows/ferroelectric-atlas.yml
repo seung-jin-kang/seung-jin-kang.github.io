@@ -29,6 +29,18 @@ jobs:
         env:
           OPENALEX_KEY: ${{ secrets.OPENALEX_KEY }}
         run: node refresh.cjs
+      - uses: actions/setup-python@v5
+        if: steps.when.outputs.run == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Calculate three neighbourhoods from the public snapshot
+        if: steps.when.outputs.run == 'yes'
+        env:
+          OPENBLAS_NUM_THREADS: '3'
+          OMP_NUM_THREADS: '3'
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1
+          python .github/atlas/relations.py
       - name: Publish verified snapshot
         if: steps.when.outputs.run == 'yes'
         env:

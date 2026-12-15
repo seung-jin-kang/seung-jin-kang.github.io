@@ -49,6 +49,14 @@ jobs:
               await p.locator('#results article').first().click()
               await p.locator('#side a').first().waitFor()
               await p.locator('#reset').click()
+              await p.locator('#results article').first().click()
+              for(const title of ['Semantic','Bibliographic','Hybrid','Citation']){
+                const b=p.getByRole('button',{name:title+' Map',exact:true})
+                await b.click()
+                await p.waitForFunction(t=>document.querySelector('[aria-label="'+t+' Map"]').getAttribute('aria-pressed')==='true',title,{timeout:90000})
+                if(title!=='Citation')await p.locator('#side .match').first().waitFor()
+              }
+              await p.locator('#reset').click()
               console.log(await p.locator('#stats').textContent())
               await p.getByRole('button',{name:'HZO 분석'}).click()
               assert.equal(await p.locator('#desk tbody tr').count(),12)

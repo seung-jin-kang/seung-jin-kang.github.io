@@ -1,0 +1,28 @@
+name: Check Atlas publication
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'ferroelectric-atlas/**'
+      - '.github/workflows/atlas-check.yml'
+  workflow_dispatch:
+permissions:
+  pages: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/$GITHUB_REPOSITORY/pages --jq '{html_url,status,source,build_type}'
+      - name: Verify live site
+        run: |
+          for i in {1..15}; do
+            if curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/ | grep -q 'Ferroelectric Atlas' && curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/config.js | grep -q 'const snapshot='; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
+        if: "${{ contains(github.event.head_commit.message, 'Publish Atlas') }}"

@@ -19,7 +19,7 @@ jobs:
       - name: Verify live site
         run: |
           for i in {1..15}; do
-            if curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/ | grep -q 'Ferroelectric Atlas' && curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/config.js | grep -q 'const snapshot='; then
+            if curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/explore.html | grep -q 'id="searchbox"' && curl -fsSL https://seung-jin-kang.github.io/ferroelectric-atlas/config.js | grep -q 'const snapshot='; then
               exit 0
             fi
             sleep 15
@@ -57,7 +57,23 @@ jobs:
                 if(title!=='Citation')await p.locator('#side .match').first().waitFor()
               }
               await p.locator('#reset').click()
-              console.log(await p.locator('#stats').textContent())
+              const q=p.locator('#query')
+              const scope=p.locator('#scope')
+              await q.fill('Bo Soo Kang')
+              await p.locator('#suggestions button').filter({hasText:'A5009435998'}).first().waitFor({timeout:90000})
+              await p.locator('#suggestions button').filter({hasText:'A5009435998'}).first().click()
+              assert.equal(await scope.inputValue(),'id')
+              await p.waitForFunction(()=>document.querySelector('#stats').textContent.includes('30편'))
+              await p.locator('#org').selectOption(await p.locator('#org option').filter({hasText:'Hanyang University'}).first().getAttribute('value'))
+              await p.waitForFunction(()=>document.querySelector('#stats').textContent.includes('14편'))
+              await p.locator('#reset').click()
+              await scope.selectOption('doi')
+              await q.fill('https://doi.org/10.1038/s41563-020-00821-3')
+              await p.locator('#suggestions button').first().waitFor()
+              await q.press('ArrowDown')
+              await q.press('Enter')
+              await p.locator('#side h2').first().waitFor()
+              await p.locator('#reset').click()
               await p.getByRole('button',{name:'HZO 분석'}).click()
               assert.equal(await p.locator('#desk tbody tr').count(),12)
               await p.locator('#tab2').click()
